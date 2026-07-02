@@ -190,46 +190,64 @@ class AVLTree(object):
     """implements deletion from a BST
     @type node: BST node
     """
-    def bst_delete(self,node):
+    def bst_delete(self, node):
         left = node.left
         right = node.right
         parent = node.parent
-        side = 0
-        # 1 - the node is the right child of its parent
-        # -1 - the node is the left child of its parent
-        if(node.key >= node.parent.key):
-            side = 1
-        else:
-            side = -1
-        if (node.parent == None):
-            node = None
-        elif(left == None and right == None):
-            node = None
-        elif(left != None and right == None):
-            if(side = 1):
-                parent.right = left
-                left.parent = parent
+
+        side = None
+        if parent is not None:
+            side = 1 if node is parent.right else -1
+
+        has_left = left is not None and left.is_real_node()
+        has_right = right is not None and right.is_real_node()
+        
+        if has_left and has_right:
+            successor = self.inorderSuccessor(node)
+            succ_parent = successor.parent
+            succ_right = successor.right  
+
+            if succ_parent is not node:
+
+                succ_parent.left = succ_right
+                if succ_right is not None:
+                    succ_right.parent = succ_parent
+
+                successor.right = right
+                right.parent = successor
+                
+            successor.left = left
+            left.parent = successor
+
+            successor.parent = parent
+            if parent is None:
+                self.root = successor
+            elif side == 1:
+                parent.right = successor
             else:
-                parent.left = left
-                left.parent = parent
+                parent.left = successor
+            return
 
-        elif(right != None and left == None):
-            if(side = 1):
-                parent.right = right
-                right.parent = parent
+        if has_left or has_right:
+            child = left if has_left else right
+            child.parent = parent
+            if parent is None:
+                self.root = child
+            elif side == 1:
+                parent.right = child
             else:
-                parent.left = right
-                right.parent = parent
+                parent.left = child
+            return
+
+
+        if parent is None:
+            self.root = None
+        elif side == 1:
+            parent.right = AVLNode(None, None)
+            parent.right.parent = parent
         else:
-            successor = inorderSuccessor(self, node)
-            successor.parent.left = successor.right
-            successor.right.parent = successor.parent
-
-            node.left.parent = successor
-            node.right.parent = successor
-
-            if(node.key
-
+            parent.left = AVLNode(None, None) 
+            parent.left.parent = parent
         return
 
     """returns a list representing dictionary 
