@@ -61,6 +61,7 @@ class AVLTree(object):
     def __init__(self, is_avl):
         self.root = None
         self.is_avl = is_avl
+        self._size = 0
 
     """searches for a node in the dictionary corresponding to the key (starting at the root)
 
@@ -103,6 +104,8 @@ class AVLTree(object):
         search_time = 0
         rotations = 0
         height_changes = 0
+
+        self._size += 1
 
         # empty tree
         if self.root is None or not self.root.is_real_node():
@@ -194,7 +197,17 @@ class AVLTree(object):
     """
 
     def avl_to_list(self):
-        return None
+        res = []
+        self.avl_to_list_rec(self.root, res)
+        return res
+
+    def avl_to_list_rec(self, node, lst):
+        if node is None or not node.is_real_node():
+            return
+        self.avl_to_list_rec(node.left, lst)
+        lst.append((node.key, node.value))
+        self.avl_to_list_rec(node.right, lst)
+
 
     """returns the number of items in dictionary 
 
@@ -203,7 +216,7 @@ class AVLTree(object):
     """
 
     def size(self):
-        return -1
+        return self._size
 
     """returns the root of the tree representing the dictionary
 
@@ -212,7 +225,7 @@ class AVLTree(object):
     """
 
     def get_root(self):
-        return None
+        return self.root
 
     """returns the height of the tree
 
@@ -221,7 +234,9 @@ class AVLTree(object):
         """
 
     def get_height(self):
-        return -1
+        if self.root is None:
+            return -1
+        return self.root.height
     
 
     def right_rotation(self, node):
