@@ -194,7 +194,17 @@ class AVLTree(object):
     """
 
     def avl_to_list(self):
-        return None
+        res = []
+        self.avl_to_list_rec(self.root, res)
+        return res
+
+    def avl_to_list_rec(self, node, lst):
+        if node is None or not node.is_real_node():
+            return
+        self.avl_to_list_rec(node.left, lst)
+        lst.append((node.key, node.value))
+        self.avl_to_list_rec(node.right, lst)
+
 
     """returns the number of items in dictionary 
 
