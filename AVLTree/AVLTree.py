@@ -190,6 +190,69 @@ class AVLTree(object):
     def delete(self, node):
         return
 
+    """implements deletion from a BST
+    @type node: BST node
+    """
+    def bst_delete(self, node):
+        left = node.left
+        right = node.right
+        parent = node.parent
+
+        side = None
+        if parent is not None:
+            side = 1 if node is parent.right else -1
+
+        has_left = left is not None and left.is_real_node()
+        has_right = right is not None and right.is_real_node()
+        
+        if has_left and has_right:
+            successor = self.inorderSuccessor(node)
+            succ_parent = successor.parent
+            succ_right = successor.right  
+
+            if succ_parent is not node:
+
+                succ_parent.left = succ_right
+                if succ_right is not None:
+                    succ_right.parent = succ_parent
+
+                successor.right = right
+                right.parent = successor
+                
+            successor.left = left
+            left.parent = successor
+
+            successor.parent = parent
+            if parent is None:
+                self.root = successor
+            elif side == 1:
+                parent.right = successor
+            else:
+                parent.left = successor
+            return
+
+        if has_left or has_right:
+            child = left if has_left else right
+            child.parent = parent
+            if parent is None:
+                self.root = child
+            elif side == 1:
+                parent.right = child
+            else:
+                parent.left = child
+            return
+
+
+        if parent is None:
+            self.root = None
+        elif side == 1:
+            parent.right = AVLNode(None, None)
+            parent.right.parent = parent
+        else:
+            parent.left = AVLNode(None, None) 
+            parent.left.parent = parent
+        return
+
     """returns a list representing dictionary 
 
     @rtype: list
@@ -272,6 +335,37 @@ class AVLTree(object):
         y.height = 1 + max(y.right.height, y.left.height)
 
         return y
+        
+    def inorderSuccessor(self, node):
+        if node is None or not node.is_real_node():
+            return None
 
+        if node.right is not None and node.right.is_real_node():
+            node = node.right
+            while node.left is not None and node.left.is_real_node():
+                node = node.left
+            return node
+
+        parent = node.parent
+        while parent is not None and node is parent.right:
+            node = parent
+            parent = parent.parent
+        return parent
+
+    def inorderPredecessor(self, node):
+        if node is None or not node.is_real_node():
+            return None
+
+        if node.left is not None and node.left.is_real_node():
+            node = node.left
+            while node.right is not None and node.right.is_real_node():
+                node = node.right
+            return node
+            
+        parent = node.parent
+        while parent is not None and node is parent.left:
+            node = parent
+            parent = parent.parent
+        return parent
 
 
