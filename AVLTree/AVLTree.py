@@ -187,6 +187,51 @@ class AVLTree(object):
     def delete(self, node):
         return
 
+    """implements deletion from a BST
+    @type node: BST node
+    """
+    def bst_delete(self,node):
+        left = node.left
+        right = node.right
+        parent = node.parent
+        side = 0
+        # 1 - the node is the right child of its parent
+        # -1 - the node is the left child of its parent
+        if(node.key >= node.parent.key):
+            side = 1
+        else:
+            side = -1
+        if (node.parent == None):
+            node = None
+        elif(left == None and right == None):
+            node = None
+        elif(left != None and right == None):
+            if(side = 1):
+                parent.right = left
+                left.parent = parent
+            else:
+                parent.left = left
+                left.parent = parent
+
+        elif(right != None and left == None):
+            if(side = 1):
+                parent.right = right
+                right.parent = parent
+            else:
+                parent.left = right
+                right.parent = parent
+        else:
+            successor = inorderSuccessor(self, node)
+            successor.parent.left = successor.right
+            successor.right.parent = successor.parent
+
+            node.left.parent = successor
+            node.right.parent = successor
+
+            if(node.key
+
+        return
+
     """returns a list representing dictionary 
 
     @rtype: list
@@ -257,6 +302,37 @@ class AVLTree(object):
         y.height = 1 + max(y.right.height, y.left.height)
 
         return y
+        
+    def inorderSuccessor(self, node):
+        if node is None or not node.is_real_node():
+            return None
 
+        if node.right is not None and node.right.is_real_node():
+            node = node.right
+            while node.left is not None and node.left.is_real_node():
+                node = node.left
+            return node
+
+        parent = node.parent
+        while parent is not None and node is parent.right:
+            node = parent
+            parent = parent.parent
+        return parent
+
+    def inorderPredecessor(self, node):
+        if node is None or not node.is_real_node():
+            return None
+
+        if node.left is not None and node.left.is_real_node():
+            node = node.left
+            while node.right is not None and node.right.is_real_node():
+                node = node.right
+            return node
+            
+        parent = node.parent
+        while parent is not None and node is parent.left:
+            node = parent
+            parent = parent.parent
+        return parent
 
 
