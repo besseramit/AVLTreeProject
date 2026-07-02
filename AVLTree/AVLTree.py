@@ -21,10 +21,16 @@ class AVLNode(object):
     def __init__(self, key, value):
         self.key = key
         self.value = value
-        self.left = None
-        self.right = None
+
+        if key is not None: #Virtual Node
+            self.left = AVLNode(None, None)
+            self.right = AVLNode(None, None)
+            self.height = 0
+        else: 
+            self.left = None
+            self.right = None
+            self.height = -1
         self.parent = None
-        self.height = -1
 
     """returns whether self is not a virtual node 
 
@@ -33,8 +39,10 @@ class AVLNode(object):
     """
 
     def is_real_node(self):
-        return False
-
+        return self.key is not None
+    
+    def compute_bf(self):
+        return self.left.height - self.right.height
 
 """
 A class implementing an AVL tree.
@@ -42,6 +50,7 @@ A class implementing an AVL tree.
 
 
 class AVLTree(object):
+
     """
     Constructor, you are allowed to add more fields.
 
@@ -51,6 +60,7 @@ class AVLTree(object):
 
     def __init__(self, is_avl):
         self.root = None
+        self.is_avl = is_avl
 
     """searches for a node in the dictionary corresponding to the key (starting at the root)
 
@@ -62,7 +72,20 @@ class AVLTree(object):
     """
 
     def search(self, key):
-        return None, -1
+        node = self.root
+        search_time = 0
+        
+        while node is not None and node.is_real_node():
+            search_time += 1
+            if node.key > key:
+                node = node.left
+            elif node.key < key:
+                node = node.right
+            else: 
+                return node, search_time
+                
+        return None, search_time
+
 
     """inserts a new node into the dictionary with corresponding key and value (starting at the root)
 
@@ -77,7 +100,83 @@ class AVLTree(object):
     """
 
     def insert(self, key, val):
-        return None, -1, -1, -1
+        search_time = 0
+        rotations = 0
+        height_changes = 0
+
+        # empty tree
+        if self.root is None or not self.root.is_real_node():
+            self.root = AVLNode(key, val)
+            return self.root, search_time, rotations, height_changes
+
+        # BST insert
+        node = self.root
+        while True:
+            search_time += 1
+            if key < node.key:
+                if not node.left.is_real_node():
+                    break
+                node = node.left
+            else:
+                if not node.right.is_real_node():
+                    break
+                node = node.right
+
+        new_node = AVLNode(key, val)
+        new_node.parent = node
+        
+        if key < node.key:
+            node.left = new_node
+        else:
+            node.right = new_node
+
+        # AVL
+        if not self.is_avl:
+            return new_node, search_time, rotations, height_changes
+
+        y = node
+        while y is not None and y.is_real_node():
+            old_height = y.height
+            y.height = 1 + max(y.left.height, y.right.height)
+            
+            if y.height != old_height:
+                height_changes += 1
+
+            bf = y.compute_bf()
+
+            if bf > 1 or bf < -1:
+                parent_of_y = y.parent 
+
+                if bf > 1:
+                    if y.left.compute_bf() >= 0: # LL
+                        new_sub_root = self.right_rotation(y)
+                        rotations += 1
+                    else: # LR
+                        y.left = self.left_rotation(y.left) 
+                        new_sub_root = self.right_rotation(y)
+                        rotations += 2
+                else:
+                    if y.right.compute_bf() <= 0: # RR
+                        new_sub_root = self.left_rotation(y)
+                        rotations += 1
+                    else: # RL
+                        y.right = self.right_rotation(y.right)
+                        new_sub_root = self.left_rotation(y)
+                        rotations += 2
+
+                if parent_of_y is None:
+                    self.root = new_sub_root
+                elif parent_of_y.left == y:
+                    parent_of_y.left = new_sub_root
+                else:
+                    parent_of_y.right = new_sub_root
+
+                y = new_sub_root
+
+            y = y.parent
+
+        return new_node, search_time, rotations, height_changes
+
 
     """deletes node from the dictionary
 
@@ -123,3 +222,41 @@ class AVLTree(object):
 
     def get_height(self):
         return -1
+    
+
+    def right_rotation(self, node):
+        y = node.left
+        z = y.right
+        
+        y.right = node
+        node.left = z
+
+        y.parent = node.parent
+        node.parent = y
+        if z.is_real_node():
+            z.parent = node
+
+        node.height = 1 + max(node.right.height, node.left.height)
+        y.height = 1 + max(y.right.height, y.left.height)
+
+        return y
+
+    def left_rotation(self, node):
+        y = node.right
+        z = y.left
+        
+        y.left = node
+        node.right = z
+
+        y.parent = node.parent
+        node.parent = y
+        if z.is_real_node():
+            z.parent = node
+
+        node.height = 1 + max(node.right.height, node.left.height)
+        y.height = 1 + max(y.right.height, y.left.height)
+
+        return y
+
+
+
