@@ -1,6 +1,6 @@
-# id1:
-# name1:
-# username1:
+# id1: 331774554
+# name1: Ohad Gal Elbaz
+# username1: ohadgalelbaz
 # id2:
 # name2:
 # username2:
@@ -188,7 +188,52 @@ class AVLTree(object):
     """
 
     def delete(self, node):
-        return
+        
+        if node.left.is_real_node() and node.right.is_real_node():
+            removed_parent = self.inorderSuccessor(node).parent
+            if removed_parent is node:
+                removed_parent = self.inorderSuccessor(node)
+        else:
+            removed_parent = node.parent
+ 
+        self.bst_delete(node)
+        self._size -= 1
+ 
+        if not self.is_avl:
+            return
+ 
+        y = removed_parent
+        while y is not None and y.is_real_node():
+            y.height = 1 + max(y.left.height, y.right.height)
+ 
+            bf = y.compute_bf()
+ 
+            if bf > 1 or bf < -1:
+                parent_of_y = y.parent
+ 
+                if bf > 1:
+                    if y.left.compute_bf() >= 0: # LL
+                        new_sub_root = self.right_rotation(y)
+                    else: # LR
+                        y.left = self.left_rotation(y.left)
+                        new_sub_root = self.right_rotation(y)
+                else:
+                    if y.right.compute_bf() <= 0: # RR
+                        new_sub_root = self.left_rotation(y)
+                    else: # RL
+                        y.right = self.right_rotation(y.right)
+                        new_sub_root = self.left_rotation(y)
+ 
+                if parent_of_y is None:
+                    self.root = new_sub_root
+                elif parent_of_y.left == y:
+                    parent_of_y.left = new_sub_root
+                else:
+                    parent_of_y.right = new_sub_root
+ 
+                y = new_sub_root
+ 
+            y = y.parent
 
     """implements deletion from a BST
     @type node: BST node
