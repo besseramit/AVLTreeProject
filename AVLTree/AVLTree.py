@@ -1,9 +1,9 @@
 # id1: 331774554
 # name1: Ohad Gal Elbaz
 # username1: ohadgalelbaz
-# id2:
-# name2:
-# username2:
+# id2: 209937085
+# name2: Amit Besser
+# username2: amitbesser
 
 
 """A class representing a node in an AVL tree"""
@@ -85,7 +85,7 @@ class AVLTree(object):
             else: 
                 return node, search_time
                 
-        return None, search_time
+        return None, search_time + 1
 
 
     """inserts a new node into the dictionary with corresponding key and value (starting at the root)
@@ -99,7 +99,6 @@ class AVLTree(object):
     @returns: a 4-tuple (x, search_time, rotations, height_changes), where x is the new node
     and the other 3 return values are as defined and explained in the assignment.
     """
-
     def insert(self, key, val):
         search_time = 0
         rotations = 0
@@ -118,10 +117,12 @@ class AVLTree(object):
             search_time += 1
             if key < node.key:
                 if not node.left.is_real_node():
+                    search_time += 1
                     break
                 node = node.left
             else:
                 if not node.right.is_real_node():
+                    search_time += 1
                     break
                 node = node.right
 
@@ -139,12 +140,7 @@ class AVLTree(object):
 
         y = node
         while y is not None and y.is_real_node():
-            old_height = y.height
-            y.height = 1 + max(y.left.height, y.right.height)
             
-            if y.height != old_height:
-                height_changes += 1
-
             bf = y.compute_bf()
 
             if bf > 1 or bf < -1:
@@ -174,9 +170,17 @@ class AVLTree(object):
                 else:
                     parent_of_y.right = new_sub_root
 
-                y = new_sub_root
+                break
 
-            y = y.parent
+            old_height = y.height
+            new_height = 1 + max(y.left.height, y.right.height)
+            
+            if new_height != old_height:
+                y.height = new_height
+                height_changes += 1
+                y = y.parent
+            else:
+                break
 
         return new_node, search_time, rotations, height_changes
 
