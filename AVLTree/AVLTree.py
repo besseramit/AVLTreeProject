@@ -135,42 +135,40 @@ class AVLTree(object):
             node.right = new_node
 
         # AVL
-        if not self.is_avl:
-            return new_node, search_time, rotations, height_changes
-
         y = node
         while y is not None and y.is_real_node():
             
-            bf = y.compute_bf()
+            if self.is_avl:
+                bf = y.compute_bf()
 
-            if bf > 1 or bf < -1:
-                parent_of_y = y.parent 
+                if bf > 1 or bf < -1:
+                    parent_of_y = y.parent 
 
-                if bf > 1:
-                    if y.left.compute_bf() >= 0: # LL
-                        new_sub_root = self.right_rotation(y)
-                        rotations += 1
-                    else: # LR
-                        y.left = self.left_rotation(y.left) 
-                        new_sub_root = self.right_rotation(y)
-                        rotations += 2
-                else:
-                    if y.right.compute_bf() <= 0: # RR
-                        new_sub_root = self.left_rotation(y)
-                        rotations += 1
-                    else: # RL
-                        y.right = self.right_rotation(y.right)
-                        new_sub_root = self.left_rotation(y)
-                        rotations += 2
+                    if bf > 1:
+                        if y.left.compute_bf() >= 0: # LL
+                            new_sub_root = self.right_rotation(y)
+                            rotations += 1
+                        else: # LR
+                            y.left = self.left_rotation(y.left) 
+                            new_sub_root = self.right_rotation(y)
+                            rotations += 2
+                    else:
+                        if y.right.compute_bf() <= 0: # RR
+                            new_sub_root = self.left_rotation(y)
+                            rotations += 1
+                        else: # RL
+                            y.right = self.right_rotation(y.right)
+                            new_sub_root = self.left_rotation(y)
+                            rotations += 2
 
-                if parent_of_y is None:
-                    self.root = new_sub_root
-                elif parent_of_y.left == y:
-                    parent_of_y.left = new_sub_root
-                else:
-                    parent_of_y.right = new_sub_root
+                    if parent_of_y is None:
+                        self.root = new_sub_root
+                    elif parent_of_y.left == y:
+                        parent_of_y.left = new_sub_root
+                    else:
+                        parent_of_y.right = new_sub_root
 
-                break
+                    break
 
             old_height = y.height
             new_height = 1 + max(y.left.height, y.right.height)
@@ -183,6 +181,7 @@ class AVLTree(object):
                 break
 
         return new_node, search_time, rotations, height_changes
+
 
 
     """deletes node from the dictionary
